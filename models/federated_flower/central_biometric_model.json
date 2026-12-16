@@ -1,0 +1,115 @@
+{
+  "bundle": "/Users/saitejamantha/Documents/bifed-s/models/federated_flower/central_biometric_model.pt",
+  "central_model_type": "BiometricProjectionNet + ArcFaceHead",
+  "modalities": {
+    "face": {
+      "source_checkpoint": "/Users/saitejamantha/Documents/bifed-s/models/federated_flower/central_face_flower.pt",
+      "config": {
+        "in_dim": 4096,
+        "hidden_dim": 256,
+        "emb_dim": 128,
+        "num_classes": 70,
+        "dropout": 0.2,
+        "arcface_scale": 30.0,
+        "arcface_margin": 0.2,
+        "clients": 10,
+        "rounds": 15,
+        "local_epochs": 2,
+        "partition": "dirichlet",
+        "alpha": 0.5,
+        "fedprox_mu": 0.01,
+        "strategy": "fedprox",
+        "flower_version": "1.46.0"
+      },
+      "best_round": 5,
+      "metrics": {
+        "test_loss": 0.00011453338241517626,
+        "test_accuracy": 1.0,
+        "roc_auc": 1.0,
+        "eer": 0.0,
+        "eer_threshold": 0.5320001244544983,
+        "tar_at_far_1pct": 1.0,
+        "tar_at_far_01pct": 1.0,
+        "tar_at_far_001pct": 1.0,
+        "d_prime": 8.852586440031246,
+        "gen_mean": 0.8763133386505492,
+        "imp_mean": 0.0017840596564952832,
+        "n_gen": 15347,
+        "n_imp": 46041
+      }
+    },
+    "voice": {
+      "source_checkpoint": "/Users/saitejamantha/Documents/bifed-s/models/federated_flower/central_voice_flower.pt",
+      "config": {
+        "in_dim": 192,
+        "hidden_dim": 192,
+        "emb_dim": 128,
+        "num_classes": 70,
+        "dropout": 0.2,
+        "arcface_scale": 30.0,
+        "arcface_margin": 0.2,
+        "clients": 10,
+        "rounds": 15,
+        "local_epochs": 2,
+        "partition": "dirichlet",
+        "alpha": 0.5,
+        "fedprox_mu": 0.01,
+        "strategy": "fedprox",
+        "flower_version": "1.46.0"
+      },
+      "best_round": 15,
+      "metrics": {
+        "test_loss": 1.203164424128294e-06,
+        "test_accuracy": 1.0,
+        "roc_auc": 0.9999955136720088,
+        "eer": 0.0006081536022241004,
+        "eer_threshold": 0.3941473960876465,
+        "tar_at_far_1pct": 0.999934840685476,
+        "tar_at_far_01pct": 0.9994787254838079,
+        "tar_at_far_001pct": 0.9934189092330749,
+        "d_prime": 6.8457682281582315,
+        "gen_mean": 0.7873756525383995,
+        "imp_mean": -0.006734882954516602,
+        "n_gen": 15347,
+        "n_imp": 46041
+      }
+    }
+  },
+  "fusion": {
+    "method": "score-level min-max weighted fusion",
+    "weights": {
+      "face": 0.55,
+      "voice": 0.45
+    },
+    "calibration": {
+      "face_min": -0.414964497089386,
+      "face_max": 1.000000238418579,
+      "voice_min": -0.4332904815673828,
+      "voice_max": 1.000000238418579
+    },
+    "thresholds": {
+      "face_eer": 0.5320001244544983,
+      "voice_eer": 0.3941473960876465,
+      "fused_eer": 0.6692481346833196
+    },
+    "metrics": {
+      "roc_auc": 1.0,
+      "eer": 0.0,
+      "eer_threshold": 0.6692481346833196,
+      "tar_at_far_1pct": 1.0,
+      "tar_at_far_01pct": 1.0,
+      "tar_at_far_001pct": 1.0,
+      "d_prime": 10.739969934072736,
+      "gen_mean": 0.8853570246905217,
+      "imp_mean": 0.2962773941508231,
+      "n_gen": 15000,
+      "n_imp": 30000,
+      "w_face": 0.55,
+      "w_voice": 0.45,
+      "face_min": -0.414964497089386,
+      "face_max": 1.000000238418579,
+      "voice_min": -0.4332904815673828,
+      "voice_max": 1.000000238418579
+    }
+  }
+}

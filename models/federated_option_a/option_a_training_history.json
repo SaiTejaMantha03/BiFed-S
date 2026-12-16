@@ -1,0 +1,133 @@
+{
+  "config": {
+    "modality": "both",
+    "smoke": true,
+    "data_dir": null,
+    "clients": 2,
+    "client_fraction": 1.0,
+    "rounds": 2,
+    "local_epochs": 1,
+    "batch_size": 8,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.2,
+    "hidden_dim": 256,
+    "emb_dim": 128,
+    "arcface_scale": 30.0,
+    "arcface_margin": 0.2,
+    "fedprox_mu": 0.01,
+    "partition": "dirichlet",
+    "alpha": 0.5,
+    "test_size": 0.1,
+    "seed": 42,
+    "face_backbone": "smallcnn",
+    "voice_backbone": "smallcnn",
+    "freeze_front": false,
+    "no_pretrained_face": false,
+    "ecapa_dir": null,
+    "max_per_class": null,
+    "smoke_classes": 4,
+    "smoke_per_class": 8,
+    "device": "cpu"
+  },
+  "modalities": {
+    "face": {
+      "checkpoint": "/Users/saitejamantha/Documents/bifed-s/models/federated_option_a/central_face_option_a.pt",
+      "n_params": 556416,
+      "n_trainable": 556416,
+      "front": "smallcnn",
+      "front_trainable": true,
+      "total_time_sec": 0.59,
+      "best_metrics": {
+        "test_loss": 6.034899204969406,
+        "test_accuracy": 0.25,
+        "roc_auc": 1.0,
+        "eer": 0.0,
+        "eer_threshold": 0.9993495345115662,
+        "tar_at_far_1pct": 1.0,
+        "tar_at_far_01pct": 1.0,
+        "tar_at_far_001pct": 1.0,
+        "d_prime": 2.3855879591284674,
+        "gen_mean": 0.9997240230441093,
+        "imp_mean": 0.9933683739768134,
+        "n_gen": 24,
+        "n_imp": 72
+      },
+      "history": [
+        {
+          "round": 1,
+          "train_loss": 13.557248592376709,
+          "test_loss": 6.034899204969406,
+          "test_accuracy": 0.25,
+          "roc_auc": 1.0,
+          "eer": 0.0,
+          "tar_at_far_1pct": 1.0,
+          "tar_at_far_01pct": 1.0,
+          "d_prime": 2.3855879591284674,
+          "round_sec": 0.51
+        },
+        {
+          "round": 2,
+          "train_loss": 11.399363994598389,
+          "test_loss": 1.3515068292617798,
+          "test_accuracy": 0.25,
+          "roc_auc": 1.0,
+          "eer": 0.0,
+          "tar_at_far_1pct": 1.0,
+          "tar_at_far_01pct": 1.0,
+          "d_prime": 1.811456996989584,
+          "round_sec": 0.08
+        }
+      ]
+    },
+    "voice": {
+      "checkpoint": "/Users/saitejamantha/Documents/bifed-s/models/federated_option_a/central_voice_option_a.pt",
+      "n_params": 119328,
+      "n_trainable": 119328,
+      "front": "smallcnn",
+      "front_trainable": true,
+      "total_time_sec": 0.25,
+      "best_metrics": {
+        "test_loss": 4.389002203941345,
+        "test_accuracy": 0.5,
+        "roc_auc": 1.0,
+        "eer": 0.0,
+        "eer_threshold": 0.999990701675415,
+        "tar_at_far_1pct": 1.0,
+        "tar_at_far_01pct": 1.0,
+        "tar_at_far_001pct": 1.0,
+        "d_prime": 3.2724950213399966,
+        "gen_mean": 0.9999952241778374,
+        "imp_mean": 0.9990365571445889,
+        "n_gen": 24,
+        "n_imp": 72
+      },
+      "history": [
+        {
+          "round": 1,
+          "train_loss": 10.337855577468872,
+          "test_loss": 4.389002203941345,
+          "test_accuracy": 0.5,
+          "roc_auc": 1.0,
+          "eer": 0.0,
+          "tar_at_far_1pct": 1.0,
+          "tar_at_far_01pct": 1.0,
+          "d_prime": 3.2724950213399966,
+          "round_sec": 0.13
+        },
+        {
+          "round": 2,
+          "train_loss": 9.33234715461731,
+          "test_loss": 3.356151819229126,
+          "test_accuracy": 0.25,
+          "roc_auc": 1.0,
+          "eer": 0.0,
+          "tar_at_far_1pct": 1.0,
+          "tar_at_far_01pct": 1.0,
+          "d_prime": 2.2031779692789906,
+          "round_sec": 0.12
+        }
+      ]
+    }
+  }
+}

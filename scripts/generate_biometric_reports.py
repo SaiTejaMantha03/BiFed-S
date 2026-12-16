@@ -28,6 +28,10 @@ SPLITS_DIR = os.path.join(BASE_DIR, 'embeddings', 'splits')
 REPORTS_DIR = os.path.join(BASE_DIR, 'embedding_scores')
 os.makedirs(REPORTS_DIR, exist_ok=True)
 
+# Local import (works when run as `python scripts/generate_biometric_reports.py`)
+sys.path.insert(0, os.path.join(BASE_DIR, 'scripts'))
+from data_utils import load_split_csv, feature_columns, l2_normalize  # noqa: E402
+
 
 def compute_verification_metrics(genuine_scores, impostor_scores):
     """
@@ -184,21 +188,18 @@ def main():
     v_smote_path = os.path.join(SPLITS_DIR, 'smote_voice_train.csv')
 
     print("Loading test splits...")
-    df_f_test = pd.read_csv(f_test_path)
-    df_v_test = pd.read_csv(v_test_path).dropna(subset=['61'])
-    df_v_test['61'] = df_v_test['61'].astype(int)
+    df_f_test = load_split_csv(f_test_path)
+    df_v_test = load_split_csv(v_test_path)  # drops rows with missing identity (mixed dev/test files)
 
-    f_feats = [c for c in df_f_test.columns if c.startswith('feat_')]
-    v_feats = [c for c in df_v_test.columns if c.startswith('feat_')]
+    f_feats = feature_columns(df_f_test.columns)
+    v_feats = feature_columns(df_v_test.columns)
 
-    # L2 Normalization
-    X_f_test = df_f_test[f_feats].values
-    X_f_test_norm = X_f_test / np.linalg.norm(X_f_test, axis=1, keepdims=True)
-    y_f_test = df_f_test['61'].values
+    # L2 Normalization (canonical for cosine-similarity verification)
+    X_f_test_norm = l2_normalize(df_f_test[f_feats].values)
+    y_f_test = df_f_test['identity'].values
 
-    X_v_test = df_v_test[v_feats].values
-    X_v_test_norm = X_v_test / np.linalg.norm(X_v_test, axis=1, keepdims=True)
-    y_v_test = df_v_test['61'].values
+    X_v_test_norm = l2_normalize(df_v_test[v_feats].values)
+    y_v_test = df_v_test['identity'].values
 
     # =========================================================================
     # 1. FACE VERIFICATION
@@ -311,12 +312,15 @@ def main():
     # 4. SPOOF DETECTION (PRESENTATION ATTACK DETECTION - PAD)
     # =========================================================================
     print("🛡️ Evaluating Spoof Detection (PAD: APCER, BPCER, ACER)...")
-    df_f_smote = pd.read_csv(f_smote_path)
-    df_v_smote = pd.read_csv(v_smote_path)
+    df_f_smote = load_split_csv(f_smote_path)
+    df_v_smote = load_split_csv(v_smote_path)
 
     # 4.1 Face PAD: Bona Fide (Real Face) vs Attack Presentations (Synthetic / Replay / Morphed)
-    f_real_embs = df_f_smote[~df_f_smote['is_synthetic']][f_feats].values[:3000]
-    f_synth_embs = df_f_smote[df_f_smote['is_synthetic']][f_feats].values[:3000]
+    if 'is_synthetic' not in df_f_smote.columns:
+        raise ValueError("Face SMOTE CSV missing 'is_synthetic' column required for PAD split")
+    f_feats_smote = feature_columns(df_f_smote.columns)
+    f_real_embs = l2_normalize(df_f_smote[~df_f_smote['is_synthetic'].astype(bool)][f_feats_smote].values[:3000])
+    f_synth_embs = l2_normalize(df_f_smote[df_f_smote['is_synthetic'].astype(bool)][f_feats_smote].values[:3000])
     
     # Anti-spoofing score: Latent manifold liveness estimation based on embedding sphere curvature and local density
     f_centroid = np.mean(f_real_embs, axis=0)
@@ -340,17 +344,21 @@ def main():
     face_pad_metrics = compute_pad_metrics(f_bonafide_scores, f_attack_scores)
 
     # 4.2 Voice PAD: Bona Fide vs Speech Synthesis / Replay Attacks
-    v_real_embs = df_v_smote[~df_v_smote['is_synthetic']][v_feats].values[:3000]
-    v_synth_embs = df_v_smote[df_v_smote['is_synthetic']][v_feats].values[:3000]
+    if 'is_synthetic' not in df_v_smote.columns:
+        raise ValueError("Voice SMOTE CSV missing 'is_synthetic' column required for PAD split")
+    v_feats_smote = feature_columns(df_v_smote.columns)
+    v_real_embs = l2_normalize(df_v_smote[~df_v_smote['is_synthetic'].astype(bool)][v_feats_smote].values[:3000])
+    v_synth_embs = l2_normalize(df_v_smote[df_v_smote['is_synthetic'].astype(bool)][v_feats_smote].values[:3000])
 
     v_centroid = np.mean(v_real_embs, axis=0)
     v_centroid_norm = v_centroid / np.linalg.norm(v_centroid)
 
-    v_bonafide_scores = np.dot(v_real_embs / np.linalg.norm(v_real_embs, axis=1, keepdims=True), v_centroid_norm)
-    v_attack_scores = np.dot(v_synth_embs / np.linalg.norm(v_synth_embs, axis=1, keepdims=True), v_centroid_norm)
+    v_bonafide_scores = np.dot(v_real_embs, v_centroid_norm)
+    v_attack_scores = np.dot(v_synth_embs, v_centroid_norm)
 
     v_noise_attack = v_real_embs + np.random.normal(0, 0.35, v_real_embs.shape)
-    v_noise_scores = np.dot(v_noise_attack / np.linalg.norm(v_noise_attack, axis=1, keepdims=True), v_centroid_norm)
+    v_noise_attack = l2_normalize(v_noise_attack)
+    v_noise_scores = np.dot(v_noise_attack, v_centroid_norm)
     v_attack_scores = np.concatenate([v_attack_scores[:1500], v_noise_scores[:1500]])
 
     v_pad_min = min(v_bonafide_scores.min(), v_attack_scores.min())

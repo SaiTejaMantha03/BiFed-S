@@ -9,8 +9,7 @@
       "embedding_dim": 512,
       "persons": 300,
       "total_embeddings": 2999,
-      "valid": true,
-      "csv_file": "face_embeddings.csv"
+      "valid": true
     },
     "voice": {
       "file": "voice_embeddings.npz",
@@ -19,8 +18,7 @@
       "embedding_dim": 192,
       "persons": 200,
       "total_embeddings": 30954,
-      "valid": true,
-      "csv_file": "voice_embeddings.csv"
+      "valid": true
     }
   },
   "cross_modality": {

@@ -1,0 +1,164 @@
+{
+  "protocol": "identity-disjoint train/val/test (open-set evaluation)",
+  "seed": 42,
+  "deduplication": {
+    "face": {
+      "modality": "face",
+      "source_rows": 12968,
+      "unique_rows": 6040,
+      "duplicate_rows_removed": 6928,
+      "unique_ids": 70
+    },
+    "voice": {
+      "modality": "voice",
+      "source_rows": 12968,
+      "unique_rows": 4029,
+      "duplicate_rows_removed": 8939,
+      "unique_ids": 70
+    }
+  },
+  "split_ids": {
+    "train": [
+      0,
+      2,
+      3,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      20,
+      21,
+      23,
+      24,
+      26,
+      27,
+      28,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39,
+      41,
+      42,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      53,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      65,
+      66,
+      67
+    ],
+    "val": [
+      1,
+      5,
+      25,
+      29,
+      34,
+      40,
+      43,
+      54,
+      64,
+      69
+    ],
+    "test": [
+      4,
+      7,
+      18,
+      19,
+      22,
+      52,
+      61,
+      62,
+      63,
+      68
+    ]
+  },
+  "modalities": {
+    "face": {
+      "train": {
+        "rows": 4364,
+        "ids": 50,
+        "path": "/Users/saitejamantha/Documents/bifed-s/embeddings/clean/face_train.csv",
+        "per_id_min": 2,
+        "per_id_max": 187
+      },
+      "val": {
+        "rows": 650,
+        "ids": 10,
+        "path": "/Users/saitejamantha/Documents/bifed-s/embeddings/clean/face_val.csv",
+        "per_id_min": 30,
+        "per_id_max": 141
+      },
+      "test": {
+        "rows": 1026,
+        "ids": 10,
+        "path": "/Users/saitejamantha/Documents/bifed-s/embeddings/clean/face_test.csv",
+        "per_id_min": 14,
+        "per_id_max": 153
+      }
+    },
+    "voice": {
+      "train": {
+        "rows": 2991,
+        "ids": 50,
+        "path": "/Users/saitejamantha/Documents/bifed-s/embeddings/clean/voice_train.csv",
+        "per_id_min": 1,
+        "per_id_max": 163
+      },
+      "val": {
+        "rows": 431,
+        "ids": 10,
+        "path": "/Users/saitejamantha/Documents/bifed-s/embeddings/clean/voice_val.csv",
+        "per_id_min": 18,
+        "per_id_max": 88
+      },
+      "test": {
+        "rows": 607,
+        "ids": 10,
+        "path": "/Users/saitejamantha/Documents/bifed-s/embeddings/clean/voice_test.csv",
+        "per_id_min": 8,
+        "per_id_max": 141
+      }
+    }
+  },
+  "leakage_checks": {
+    "face": {
+      "identity_overlap_train_val": 0,
+      "identity_overlap_train_test": 0,
+      "identity_overlap_val_test": 0,
+      "embedding_overlap_train_val": 0,
+      "embedding_overlap_train_test": 0,
+      "embedding_overlap_val_test": 0
+    },
+    "voice": {
+      "identity_overlap_train_val": 0,
+      "identity_overlap_train_test": 0,
+      "identity_overlap_val_test": 0,
+      "embedding_overlap_train_val": 0,
+      "embedding_overlap_train_test": 0,
+      "embedding_overlap_val_test": 0
+    }
+  }
+}

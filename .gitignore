@@ -34,6 +34,7 @@ embeddings/*.npz
 
 # Oversized embedding CSV splits (>95MB, exceeding GitHub limits)
 embeddings/splits/smote_face_train.csv
+embeddings/splits/smote_face_train.csv.mixed_scale.bak
 embeddings/splits/train_data_face.csv
 embeddings/splits/raw/train_data_face/face_train.csv
 embeddings/splits/raw/train_data_face/train_English_faces.csv

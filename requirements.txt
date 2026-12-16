@@ -1,5 +1,6 @@
 torch
 torchvision
+torchaudio
 facenet-pytorch
 speechbrain
 librosa
@@ -7,4 +8,10 @@ soundfile
 Pillow>=12.0
 numpy>=2.0
 pandas>=2.0
+scipy
+scikit-learn
+imbalanced-learn
+matplotlib
+seaborn
 tqdm
+flwr[simulation]>=1.46.0

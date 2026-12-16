@@ -32,16 +32,22 @@
 - **Dual-Modality Deep Encoders**:
   - **Face**: High-dimensional 4,096-d feature representation (DeepFace / VGG-Face) and compact 512-d FaceNet Inception-ResNet-v1 representations aligned via MTCNN.
   - **Voice**: 192-dimensional speaker verification embeddings extracted using **SpeechBrain ECAPA-TDNN** trained on VoxCeleb 1 & 2.
-- **Synchronized Multimodal Train/Test Splitting**: Stratified 80/20 identity-aligned train and test partitions (`scripts/13_train_test_split.py`).
+- **Synchronized Multimodal Train/Test Splitting**: Stratified 90/10 identity-aligned train and test partitions (`scripts/13_train_test_split.py`, `--test-size 0.1`).
 - **Class Balancing with SMOTE** (`smote_balancing.ipynb`):
   - Solves severe biometric identity sample skew (expanding 11,671 training samples to 28,490 samples, uniform 407 samples per identity).
-  - Preserves $L_2$ unit-sphere embedding geometry without feature distortion or evaluation split data leakage.
+  - The exported `smote_face_train.csv` is unit-normalized on every row (`scripts/14_fix_smote_scale.py`); see **Known Issues** for the repair history.
 - **Calibrated Score-Level Multimodal Fusion**:
   - Min-Max normalized score fusion combining Face ($w = 0.55$) and Voice ($w = 0.45$).
   - Cuts Equal Error Rate (EER) by **51.1%** down to **2.29%**, reaching **99.69% ROC-AUC**.
 - **Standardized Biometric Benchmark Suite** ([`generate_biometric_reports.py`](scripts/generate_biometric_reports.py)):
   - Verification: **ROC-AUC**, **EER**, **FAR**, **FRR**, and **TAR @ FAR** (1%, 0.1%, 0.01%).
   - Presentation Attack Detection (PAD / Anti-Spoofing): Evaluated under **ISO/IEC 30107-3** (**APCER**, **BPCER**, and **ACER**).
+- **Central & Leakage-Free Federated Learning** (`scripts/train_federated_flower_clean.py`, `scripts/train_federated_central.py`, `scripts/fl_models.py`):
+  - `BiometricProjectionNet` (trainable `LayerNorm` MLP front + L2-normalized 128-d embedding + **ArcFace** angular-margin head) trained via Flower (`flwr`) `FedProx`/`FedAvg` on **identity-disjoint open-set splits** (`embeddings/clean/`), achieving **98.60% ± 0.27% ROC-AUC / 5.45% ± 0.65% EER** across unseen identities.
+- **Privacy Protections & Audit** (`--decouple-head`, `--ldp-clip`, `--ldp-sigma`):
+  - **Decoupled Local ArcFace Heads (FedPer style)** keep identity prototypes strictly on clients (`0` prototypes exposed) + **LDP** update clipping and Gaussian noise drop first-layer SVD input reconstruction cosine from `0.5841 → 0.0106` (face) and `0.2179 → 0.0178` (voice).
+- **Byzantine-Robust Server Aggregation** (`scripts/byzantine_aggregation.py`):
+  - Plug-and-play `ByzantineRobustStrategy(FedProx)` supporting **Norm Clipping** (`norm_clip`), **Centered Clipping** (`centered_clipping`), **RFA / Geometric Median** (`rfa`), **Trimmed-Mean** (`trimmed_mean`), **Krum** (`krum`), **Multi-Krum** (`multi_krum` — **100% malicious rejection**, **99.09% AUC / 3.80% EER** under `2/10` sign-flip attack), and **FLTrust** (`fltrust`).
 
 ---
 
@@ -53,6 +59,10 @@ BiFed-S/
 │   ├── FaceDB/                                # Facial image database
 │   └── VoiceDB/                               # Speech audio database (English filtered)
 ├── embeddings/                                # Generated deep feature vectors & metadata
+│   ├── clean/                                 # Leakage-free, deduplicated, identity-disjoint splits (50/10/10 IDs)
+│   │   ├── face_{train,val,test}.{csv,npz}    # Clean face splits (4,364 / 650 / 1,026)
+│   │   ├── voice_{train,val,test}.{csv,npz}   # Clean voice splits (2,991 / 431 / 607)
+│   │   └── split_manifest.json                # Zero-overlap manifest & counts
 │   ├── face_embeddings.csv                    # Extracted 512-d FaceNet embeddings (300 IDs)
 │   ├── voice_embeddings.csv                   # Extracted 192-d ECAPA-TDNN embeddings (200 IDs)
 │   ├── face_metadata.json                     # Face dataset metadata
@@ -60,7 +70,7 @@ BiFed-S/
 │   ├── label_mapping.json                     # Identity label index mapping
 │   ├── manifest.json                          # Multimodal aligned dataset manifest
 │   ├── plots/                                 # Visual embedding accuracy plots
-│   └── splits/                                # Aligned train/test partitions
+│   └── splits/                                # Original 90/10 train/test partitions (closed-set; see leakage_audit.md)
 │       ├── train_data_face.csv                # Raw face training set (11,671 samples, 70 IDs)
 │       ├── test_face_4096dim.csv              # Face test set (1,297 samples, 68 IDs, 4096-d)
 │       ├── test_face_512dim.csv               # Face test set (6,854 samples, 512-d)
@@ -68,6 +78,16 @@ BiFed-S/
 │       ├── test_voice.csv                     # Voice test set (1,297 samples, 68 IDs, 192-d)
 │       ├── smote_face_train.csv               # Post-SMOTE balanced face train split (28,490 samples)
 │       └── smote_voice_train.csv              # Post-SMOTE balanced voice train split (28,490 samples)
+├── models/                                    # Saved federated central model bundles & histories
+│   ├── federated/                             # Pure PyTorch FedAvg/FedProx checkpoints
+│   ├── federated_flower/                      # Closed-set Flower FL checkpoints & bundle
+│   ├── federated_clean/                       # Leakage-free open-set Flower FL checkpoints & clean bundle
+│   │   ├── central_biometric_model_clean.pt   # Unified clean Face + Voice + Fusion central bundle
+│   │   ├── central_biometric_model_clean.pkl  # Pickled clean central bundle for inference
+│   │   ├── central_{face,voice}_clean.pt      # Per-modality clean central weights
+│   │   ├── federated_clean_history.json       # Multi-seed FL + Decoupled+LDP + privacy audit JSON
+│   │   └── byzantine_benchmark.json           # 8-strategy Byzantine aggregation benchmark JSON
+│   └── federated_option_a/                    # End-to-end raw-input smoke scaffold checkpoints
 ├── embedding_scores/                          # Quantitative benchmark reports & visual plots
 │   ├── VTU-DTU/                               # VTU-DTU dataset benchmark partition
 │   │   ├── embedding_accuracy_report.md       # Multimodal embedding accuracy summary
@@ -79,6 +99,14 @@ BiFed-S/
 │   ├── voice_verification_report.md           # ECAPA-TDNN voice verification & SMOTE analysis
 │   ├── multimodal_verification_report.md      # Face + Voice score fusion performance report
 │   ├── spoof_detection_report.md              # ISO/IEC 30107-3 presentation attack detection
+│   ├── leakage_audit.md                       # Audit of shipped 90/10 split leakage
+│   ├── clean_split_audit.md                   # Clean identity-disjoint 50/10/10 split verification
+│   ├── federated_clean_report.md              # Leakage-free open-set Flower FL + LDP privacy audit
+│   ├── byzantine_aggregation_report.md        # 8-strategy Byzantine resilience benchmark report
+│   ├── federated_flower_report.md             # Earlier closed-set Flower FL report (invalidated)
+│   ├── federated_central_report.md            # Pure PyTorch closed-set FL report
+│   ├── federated_option_a_report.md           # Option A synthetic smoke report
+│   ├── FINAL_ALL_METRICS_REPORT.md            # Consolidated all-metrics reference
 │   ├── face_roc_eer_tar.png                   # Face ROC curve, DET tradeoff, and score densities
 │   ├── voice_roc_eer_tar.png                  # Voice ROC curve, DET tradeoff, and score densities
 │   ├── multimodal_roc_eer_tar.png             # Multimodal comparative ROC & score densities
@@ -89,7 +117,21 @@ BiFed-S/
 │   ├── 06_embed_voice.py                      # 16 kHz audio preprocessing & ECAPA-TDNN extraction
 │   ├── 07_validate_embeddings.py              # Embedding integrity checks & manifest compilation
 │   ├── 08_visualize_embeddings.py             # Cosine similarity distribution & PCA visualizations
-│   ├── 13_train_test_split.py                 # Synchronized stratified 80/20 train/test splitter
+│   ├── 09_export_embedding_npz.py             # Export CSV embeddings to per-person .npz
+│   ├── 13_train_test_split.py                 # Synchronized stratified 90/10 train/test splitter
+│   ├── 14_fix_smote_scale.py                  # L2-normalizes the exported SMOTE artifact
+│   ├── audit_leakage.py                       # Audits duplicate/identity leakage in shipped splits
+│   ├── build_clean_splits.py                  # Builds deduplicated identity-disjoint 50/10/10 splits
+│   ├── fl_models.py                           # BiometricProjectionNet + ArcFaceHead + verification utils
+│   ├── byzantine_aggregation.py               # NormClip, CenteredClip, RFA, TrimmedMean, Krum, MultiKrum, FLTrust
+│   ├── train_federated_flower_clean.py        # Leakage-free Flower FL + Decoupled/LDP + Byzantine benchmark
+│   ├── train_federated_flower.py              # Earlier closed-set Flower FL trainer
+│   ├── train_federated_central.py             # Pure PyTorch FedAvg/FedProx trainer
+│   ├── train_federated_option_a.py            # Raw-input end-to-end FL scaffold (smoke tested)
+│   ├── export_central_flower_model.py         # Exports unified multimodal central model bundle
+│   ├── central_multimodal.py                  # CentralBiometricModel runtime wrapper (identify/verify)
+│   ├── predict_central.py                     # CLI inference script for CentralBiometricModel
+│   ├── train_local_model.py                   # Standalone sklearn local baseline (HGB / RF)
 │   └── generate_biometric_reports.py          # Master benchmark suite (ROC-AUC, EER, TAR@FAR, PAD)
 ├── data_analysis.ipynb                        # Pre-SMOTE vs. Post-SMOTE statistical EDA & t-SNE
 ├── smote_balancing.ipynb                      # SMOTE dataset balancing pipeline & manifold analysis
@@ -172,8 +214,10 @@ Evaluations on the VTU-DTU evaluation partition ([`embedding_scores/VTU-DTU/`](e
 
 | Benchmark Set | Architecture | Scope | ROC-AUC | EER | Optimal Threshold | Genuine Cosine Sim | Impostor Cosine Sim |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|
-| **VTU-DTU Face** | FaceNet Inception-ResNet-v1 (512-d) | 300 identities, 2,999 vectors | **99.73%** | **0.78%** | `0.7787` | $\mu = 0.9427 \pm 0.041$ | $\mu = 0.3909 \pm 0.076$ |
+| **VTU-DTU Face** | FaceNet Inception-ResNet-v1 (512-d) | 300 labels (120 unique identities after deduplication), 2,999 vectors | **99.73%** | **0.78%** | `0.7787` | $\mu = 0.9427 \pm 0.041$ | $\mu = 0.3909 \pm 0.180$ |
 | **VTU-DTU Voice** | SpeechBrain ECAPA-TDNN (192-d) | 200 speakers, 30,954 vectors | **88.61%** | **19.82%** | `0.3748` | $\mu = 0.4994 \pm 0.178$ | $\mu = 0.2435 \pm 0.112$ |
+
+> **Note on the face row**: the export carries 300 labels, but these collapse to **120 distinct identities** (label groups `{i, i+100, i+200}`). After removing duplicated labels the benchmark is **99.91% ROC-AUC / 0.59% EER** (TAR @ FAR = 0.1%: 59.50%). The deduplicated figures are the defensible ones; see `BiFed-S_Face_Modality_Report_Week2.docx`, Section 5.
 
 ---
 
@@ -236,12 +280,85 @@ python scripts/06_embed_voice.py
 # 4. Validate embeddings & generate manifest
 python scripts/07_validate_embeddings.py
 
-# 5. Create synchronized 80/20 train/test splits
-python scripts/13_train_test_split.py
+# 5. Create synchronized 90/10 train/test splits (matches the shipped CSVs)
+python scripts/13_train_test_split.py --test-size 0.1
 
 # 6. Generate comprehensive verification and PAD benchmark reports
 python scripts/generate_biometric_reports.py
 ```
+
+### Federated Learning (embedding-input path — no raw data required)
+
+Because the raw image/audio datasets may no longer be available, the central FL
+pipeline trains directly on the extracted embeddings (`4096-d` face / `192-d`
+voice). The client model is a trainable embedding-space **front** (projection
+MLP + `LayerNorm` + `GELU` + `Dropout`), followed by L2-normalization and an
+`ArcFaceHead`; the server aggregates client weights with FedAvg/FedProx. Raw
+data never leaves the client.
+
+```bash
+# Dirichlet non-IID clients (alpha=0.5), FedAvg + FedProx, ArcFace
+./venv/bin/python scripts/train_federated_central.py \
+  --modality both --clients 5 --rounds 15 --local-epochs 2 \
+  --partition dirichlet --alpha 0.5 --fedprox-mu 0.01 \
+  --arcface-scale 30 --arcface-margin 0.20
+```
+
+Outputs:
+- `models/federated/central_face_model.pt`, `models/federated/central_voice_model.pt`
+- `models/federated/federated_training_history.json`
+- `embedding_scores/federated_central_report.md`
+
+### Leakage-Free Open-Set Flower FL + Privacy & Byzantine Defenses (Recommended)
+
+An audit ([`scripts/audit_leakage.py`](scripts/audit_leakage.py) → [`embedding_scores/leakage_audit.md`](embedding_scores/leakage_audit.md)) revealed that the shipped 90/10 splits had exact test-in-train duplicate and closed-set identity leakage. Use [`scripts/build_clean_splits.py`](scripts/build_clean_splits.py) and [`scripts/train_federated_flower_clean.py`](scripts/train_federated_flower_clean.py) for valid open-set evaluation:
+
+```bash
+# 1. Audit original splits & build deduplicated identity-disjoint 50/10/10 splits
+./venv/bin/python scripts/audit_leakage.py
+./venv/bin/python scripts/build_clean_splits.py
+
+# 2. Run leakage-free multi-seed Flower FL + Decoupled Head + LDP privacy audit
+./venv/bin/python scripts/train_federated_flower_clean.py \
+  --modality both --clients 10 --rounds 15 --local-epochs 2 \
+  --partition identity --strategy fedprox --fedprox-mu 0.01 \
+  --seeds 42 123 2024
+
+# 3. Benchmark all 7 Byzantine defenses (norm_clip, centered_clipping, rfa,
+#    trimmed_mean, krum, multi_krum, fltrust) under 2/10 sign-flip attack
+./venv/bin/python scripts/train_federated_flower_clean.py \
+  --modality both --clients 10 --rounds 15 --local-epochs 2 \
+  --partition identity --fedprox-mu 0.01 --byzantine-benchmark \
+  --attack-clients 2 --attack-type sign_flip --attack-scale 5.0 \
+  --byzantine-f 2 --server-clip-norm 0.0
+```
+
+Clean open-set outputs:
+- `models/federated_clean/central_biometric_model_clean.{pt,pkl}` — unified clean central bundle (Face + Voice + validation-calibrated fusion)
+- `models/federated_clean/central_{face,voice}_clean.pt`, `federated_clean_history.json`, `byzantine_benchmark.json`
+- `embedding_scores/federated_clean_report.md`, `embedding_scores/byzantine_aggregation_report.md`
+
+Unified central model inference (expects 4096-d face and 192-d voice embeddings from the encoders used in training):
+
+```python
+import sys
+sys.path.insert(0, "scripts")
+from central_multimodal import CentralBiometricModel
+
+model = CentralBiometricModel.from_file(
+    "models/federated_clean/central_biometric_model_clean.pt"
+)
+print(model.verify(
+    face_embedding_a=a_face, face_embedding_b=b_face,
+    voice_embedding_a=a_voice, voice_embedding_b=b_voice,
+))
+```
+
+CLI wrapper: `./venv/bin/python scripts/predict_central.py --model models/federated_clean/central_biometric_model_clean.pkl verify ...`.
+
+### Earlier Closed-Set FL Prototypes (Superseded by Clean Pipeline)
+
+`scripts/train_federated_central.py` (`models/federated/`) and `scripts/train_federated_flower.py` (`models/federated_flower/`) run on the shipped 90/10 split and are preserved for reference; their 100% accuracy / 0% EER metrics reflect closed-set duplicate leakage (see [`leakage_audit.md`](embedding_scores/leakage_audit.md)). The raw-data end-to-end variant is scaffolded in `scripts/train_federated_option_a.py` (`--smoke`).
 
 ---
 
@@ -250,6 +367,11 @@ python scripts/generate_biometric_reports.py
 All detailed quantitative reports and high-resolution plots are stored in [`embedding_scores/`](embedding_scores/):
 
 ### Markdown Reports
+- **Leakage Audit Report**: [`embedding_scores/leakage_audit.md`](embedding_scores/leakage_audit.md)
+- **Clean Split Audit Report**: [`embedding_scores/clean_split_audit.md`](embedding_scores/clean_split_audit.md)
+- **Clean Open-Set Flower FL & Privacy Report**: [`embedding_scores/federated_clean_report.md`](embedding_scores/federated_clean_report.md)
+- **Byzantine Aggregation Benchmark Report**: [`embedding_scores/byzantine_aggregation_report.md`](embedding_scores/byzantine_aggregation_report.md)
+- **Consolidated All-Metrics Report**: [`embedding_scores/FINAL_ALL_METRICS_REPORT.md`](embedding_scores/FINAL_ALL_METRICS_REPORT.md)
 - **Executive Master Report**: [`embedding_scores/biometric_benchmark_master_report.md`](embedding_scores/biometric_benchmark_master_report.md)
 - **Face Verification Report**: [`embedding_scores/face_verification_report.md`](embedding_scores/face_verification_report.md)
 - **Voice Verification Report**: [`embedding_scores/voice_verification_report.md`](embedding_scores/voice_verification_report.md)
@@ -265,6 +387,21 @@ All detailed quantitative reports and high-resolution plots are stored in [`embe
 - **Presentation Attack Detection Tradeoff**: `embedding_scores/spoof_detection_pad_analysis.png`
 - **VTU-DTU Face Accuracy Distribution**: `embedding_scores/VTU-DTU/face_accuracy.png`
 - **VTU-DTU Voice Accuracy Distribution**: `embedding_scores/VTU-DTU/voice_accuracy.png`
+
+---
+
+## ⚠️ Known Issues (audit, October 2026)
+
+Documented in `BiFed-S_Face_Modality_Report_Week2.docx` (Sections 5 and 8). None of these invalidate the 4,096-d benchmark, which applies row-wise $L_2$ normalization before scoring.
+
+1. **Split ratio.** The shipped CSVs are 90/10 (11,671 / 1,297), not 80/20. Identities 13 and 44 have no test images, so evaluation covers 68 of 70 identities.
+2. **Raw feature scale.** The 4,096-d fc7 export is not unit length (norm 119.1 ± 19.4; 88.9% zeros). `1.0000` refers only to post-normalization.
+3. **SMOTE artifact scale (repaired).** Real rows carried raw norm ≈ 119.1 while synthetic rows were 1.0000. All 28,490 rows are now unit length; the original is preserved as `smote_face_train.csv.mixed_scale.bak` and the repair is scripted in `scripts/14_fix_smote_scale.py`.
+4. **512-d labels are duplicated.** 300 labels → 120 identities. Use the deduplicated benchmark until the export is rebuilt with stable IDs.
+5. **512-d test CSV is unusable for verification.** 6,854 rows but 4,864 unique paths and no identity column; use `embeddings/face_embeddings.csv`.
+6. **PAD is near chance** (ROC-AUC 56.01%, EER 45.97%). Do not claim anti-spoofing capability.
+7. **Federated layer (implemented, December 2026).** Flower (`flwr`) `FedAvg`/`FedProx` central training, leakage-free open-set `50/10/10` splits (`embeddings/clean/`), Decoupled Local ArcFace Heads + LDP clipping/noise + template reconstruction audit (`scripts/train_federated_flower_clean.py`), and 7 Byzantine-robust aggregators (`norm_clip`, `centered_clipping`, `rfa`, `trimmed_mean`, `krum`, `multi_krum`, `fltrust` in `scripts/byzantine_aggregation.py`) are implemented and benchmarked. Remaining gaps: cryptographic Secure Aggregation (SecAgg), session-disjoint splitting (CSV splits lack session IDs), and raw-dataset end-to-end training (`scripts/train_federated_option_a.py` remains a smoke scaffold because raw `data/` is absent).
+8. **Shipped 90/10 split leakage (resolved in `embeddings/clean/`).** `scripts/audit_leakage.py` found 100% (`1,297 / 1,297`) verbatim test-in-train overlap and closed-set identity overlap in `embeddings/splits/`. Use `embeddings/clean/` and `models/federated_clean/central_biometric_model_clean.pt` for valid open-set evaluation.
 
 ---
 
