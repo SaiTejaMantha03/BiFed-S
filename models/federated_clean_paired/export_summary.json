@@ -1,0 +1,78 @@
+{
+  "pt_path": "/Users/saitejamantha/Documents/bifed-s/models/federated_clean_paired/central_biometric_model_paired.pt",
+  "pkl_path": "/Users/saitejamantha/Documents/bifed-s/models/federated_clean_paired/central_biometric_model_paired.pkl",
+  "face_test": {
+    "roc_auc": 0.9999857333333333,
+    "eer": 0.002766666666666679,
+    "eer_threshold": 0.687016917528245,
+    "tar_at_far_1pct": 1.0,
+    "tar_at_far_01pct": 0.9962,
+    "tar_at_far_001pct": 0.9922,
+    "d_prime": 5.574475465686027,
+    "gen_mean": 0.9184466631683328,
+    "imp_mean": 0.24325834044589367,
+    "n_gen": 5000,
+    "n_imp": 15000
+  },
+  "voice_test": {
+    "roc_auc": 0.9282600000000001,
+    "eer": 0.14939999999999998,
+    "eer_threshold": 0.42431086887105796,
+    "tar_at_far_1pct": 0.282,
+    "tar_at_far_01pct": 0.1022,
+    "tar_at_far_001pct": 0.0434,
+    "d_prime": 2.2293417703231153,
+    "gen_mean": 0.589046237736304,
+    "imp_mean": 0.12629890069740113,
+    "n_gen": 5000,
+    "n_imp": 15000
+  },
+  "fusion_test": {
+    "roc_auc": 0.9999952266666667,
+    "eer": 0.0010999999999999894,
+    "eer_threshold": 0.7316322122799296,
+    "tar_at_far_1pct": 1.0,
+    "tar_at_far_01pct": 0.9988,
+    "tar_at_far_001pct": 0.9952,
+    "d_prime": 5.956619937514913,
+    "gen_mean": 0.9100358449110376,
+    "imp_mean": 0.39913367026801616,
+    "n_gen": 5000,
+    "n_imp": 15000,
+    "at_val_threshold": {
+      "threshold": 0.7222252628317009,
+      "tar": 0.9996,
+      "frr": 0.00039999999999995595,
+      "far": 0.0015333333333333334
+    }
+  },
+  "w_face": 0.85,
+  "cross_session": {
+    "face_fl_cross_session": {
+      "roc_auc": 0.9999875936702807,
+      "eer": 0.002715773809523805,
+      "eer_threshold": 0.6872929334640503,
+      "tar_at_far_1pct": 1.0,
+      "tar_at_far_01pct": 0.9962053571428572,
+      "tar_at_far_001pct": 0.9930803571428571,
+      "d_prime": 5.637545168177313,
+      "gen_mean": 0.9168094843492977,
+      "imp_mean": 0.24409043702045372,
+      "n_gen": 4480,
+      "n_imp": 13440
+    },
+    "face_raw_cross_session": {
+      "roc_auc": 0.9999998671343538,
+      "eer": 7.440476190476191e-05,
+      "eer_threshold": 0.7655025720596313,
+      "tar_at_far_1pct": 1.0,
+      "tar_at_far_01pct": 1.0,
+      "tar_at_far_001pct": 0.9991071428571429,
+      "d_prime": 4.960266242198942,
+      "gen_mean": 0.9391626372002065,
+      "imp_mean": 0.3735965728739324,
+      "n_gen": 4480,
+      "n_imp": 13440
+    }
+  }
+}
