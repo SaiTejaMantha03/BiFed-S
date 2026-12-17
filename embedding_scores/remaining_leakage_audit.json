@@ -1,0 +1,234 @@
+{
+  "near_duplicates": {
+    "face": {
+      "modality": "face",
+      "test_vs_train": {
+        "n_query": 1026,
+        "n_ref": 4364,
+        "nn_cos_min": 0.29140506410872613,
+        "nn_cos_mean": 0.4947389218676516,
+        "nn_cos_median": 0.5004802096796552,
+        "nn_cos_max": 0.689014271573521,
+        "counts": {
+          "ge_0.9": 0,
+          "ge_0.95": 0,
+          "ge_0.98": 0,
+          "ge_0.999": 0
+        },
+        "pcts": {
+          "pct_ge_0.9": 0.0,
+          "pct_ge_0.95": 0.0,
+          "pct_ge_0.98": 0.0,
+          "pct_ge_0.999": 0.0
+        }
+      },
+      "val_vs_train": {
+        "n_query": 650,
+        "n_ref": 4364,
+        "nn_cos_min": 0.2577047787408144,
+        "nn_cos_mean": 0.4484013663360231,
+        "nn_cos_median": 0.4415902775888923,
+        "nn_cos_max": 0.7435596632985773,
+        "counts": {
+          "ge_0.9": 0,
+          "ge_0.95": 0,
+          "ge_0.98": 0,
+          "ge_0.999": 0
+        },
+        "pcts": {
+          "pct_ge_0.9": 0.0,
+          "pct_ge_0.95": 0.0,
+          "pct_ge_0.98": 0.0,
+          "pct_ge_0.999": 0.0
+        }
+      },
+      "test_vs_val": {
+        "n_query": 1026,
+        "n_ref": 650,
+        "nn_cos_min": 0.18543867928019542,
+        "nn_cos_mean": 0.3680103021343781,
+        "nn_cos_median": 0.3647927738518705,
+        "nn_cos_max": 0.5654239656941726,
+        "counts": {
+          "ge_0.9": 0,
+          "ge_0.95": 0,
+          "ge_0.98": 0,
+          "ge_0.999": 0
+        },
+        "pcts": {
+          "pct_ge_0.9": 0.0,
+          "pct_ge_0.95": 0.0,
+          "pct_ge_0.98": 0.0,
+          "pct_ge_0.999": 0.0
+        }
+      }
+    },
+    "voice": {
+      "modality": "voice",
+      "test_vs_train": {
+        "n_query": 607,
+        "n_ref": 2991,
+        "nn_cos_min": 0.3126724463479285,
+        "nn_cos_mean": 0.4789594660670907,
+        "nn_cos_median": 0.4785115396765346,
+        "nn_cos_max": 0.6680120602359815,
+        "counts": {
+          "ge_0.9": 0,
+          "ge_0.95": 0,
+          "ge_0.98": 0,
+          "ge_0.999": 0
+        },
+        "pcts": {
+          "pct_ge_0.9": 0.0,
+          "pct_ge_0.95": 0.0,
+          "pct_ge_0.98": 0.0,
+          "pct_ge_0.999": 0.0
+        }
+      },
+      "val_vs_train": {
+        "n_query": 431,
+        "n_ref": 2991,
+        "nn_cos_min": 0.24009490388486238,
+        "nn_cos_mean": 0.44554788476904283,
+        "nn_cos_median": 0.4552958686918933,
+        "nn_cos_max": 0.6818264785250071,
+        "counts": {
+          "ge_0.9": 0,
+          "ge_0.95": 0,
+          "ge_0.98": 0,
+          "ge_0.999": 0
+        },
+        "pcts": {
+          "pct_ge_0.9": 0.0,
+          "pct_ge_0.95": 0.0,
+          "pct_ge_0.98": 0.0,
+          "pct_ge_0.999": 0.0
+        }
+      },
+      "test_vs_val": {
+        "n_query": 607,
+        "n_ref": 431,
+        "nn_cos_min": 0.20489273866070917,
+        "nn_cos_mean": 0.35947417816216737,
+        "nn_cos_median": 0.3548296276082391,
+        "nn_cos_max": 0.5458929917788043,
+        "counts": {
+          "ge_0.9": 0,
+          "ge_0.95": 0,
+          "ge_0.98": 0,
+          "ge_0.999": 0
+        },
+        "pcts": {
+          "pct_ge_0.9": 0.0,
+          "pct_ge_0.95": 0.0,
+          "pct_ge_0.98": 0.0,
+          "pct_ge_0.999": 0.0
+        }
+      }
+    }
+  },
+  "zero_smote": {
+    "face": {
+      "clean_has_is_synthetic_col": false,
+      "min_cos_to_raw_sources": 0.999999,
+      "clean_subset_of_real_sources": true,
+      "smote_synthetic_rows_checked": 16819,
+      "smote_dup_of_real_in_clean": 1374,
+      "smote_novel_overlap_in_clean": 0,
+      "zero_smote_verified": true
+    },
+    "voice": {
+      "clean_has_is_synthetic_col": false,
+      "min_cos_to_raw_sources": 0.999999,
+      "clean_subset_of_real_sources": true,
+      "smote_synthetic_rows_checked": 16819,
+      "smote_dup_of_real_in_clean": 11301,
+      "smote_novel_overlap_in_clean": 0,
+      "zero_smote_verified": true
+    }
+  },
+  "groups_512d": {
+    "face_embeddings_rows": 2999,
+    "face_embeddings_dim": 512,
+    "total_labels": 300,
+    "unique_vectors": 2977,
+    "duplicate_label_groups_count": 8,
+    "sample_duplicate_groups": [
+      {
+        "labels": [
+          25,
+          125
+        ],
+        "person_ids": [
+          "2P025",
+          "4P025"
+        ],
+        "shared_vectors": 1
+      },
+      {
+        "labels": [
+          72,
+          172
+        ],
+        "person_ids": [
+          "2P072",
+          "4P072"
+        ],
+        "shared_vectors": 1
+      },
+      {
+        "labels": [
+          101,
+          201
+        ],
+        "person_ids": [
+          "4P001",
+          "6P001"
+        ],
+        "shared_vectors": 10
+      },
+      {
+        "labels": [
+          136,
+          236
+        ],
+        "person_ids": [
+          "4P036",
+          "6P036"
+        ],
+        "shared_vectors": 3
+      },
+      {
+        "labels": [
+          169,
+          269
+        ],
+        "person_ids": [
+          "4P069",
+          "6P069"
+        ],
+        "shared_vectors": 1
+      }
+    ],
+    "clean_split_dim": 4096,
+    "clean_split_uses_512d": false
+  },
+  "provenance": {
+    "face_70id_non_feat_cols": [
+      "identity"
+    ],
+    "voice_70id_non_feat_cols": [
+      "identity",
+      "source_file"
+    ],
+    "has_session_ids_in_70id_splits": false,
+    "chimeric_pairing_in_70id_splits": true,
+    "chimeric_reason": "Face (4096-d VGG-Face fc7) and Voice (192-d ECAPA-TDNN) in the 70-ID splits originate from separate unlinked CSVs paired only by integer label 0..69.",
+    "vtu_dtu_manifest_summary": {
+      "face_persons": 300,
+      "voice_persons": 200,
+      "common_persons": 100
+    },
+    "frozen_encoder_overlap_note": "ECAPA-TDNN is pretrained on VoxCeleb 1 & 2 and VGG-Face on VGGFace; because the 70-ID CSVs lack original speaker/subject names, pretraining-set overlap with the frozen encoders cannot be ruled out."
+  }
+}
